@@ -9,6 +9,11 @@ Optional:
     - end_time
     - interval
     - start_time
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -18,6 +23,21 @@ EOT
     end_time   = optional(string)
     interval   = optional(string)
     start_time = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_job_schedules : (
+        contains(["Once", "Recurring"], v.type)
+      )
+    ])
+    error_message = "must be one of: Once, Recurring"
+  }
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
