@@ -33,11 +33,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_job_schedules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.job_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_job_schedules : (
         contains(["Once", "Recurring"], v.type)
       )
     ])
-    error_message = "must be one of: Once, Recurring"
+    error_message = "must be one of: \"Once\", \"Recurring\""
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
